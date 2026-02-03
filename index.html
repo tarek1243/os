@@ -1,0 +1,828 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="theme-color" content="#714B67" />
+  <title>عرض الأنظمة | OdooStation</title>
+
+  <!-- Arabic-friendly font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root{
+      /* Odoo-inspired palette (purple + warm neutrals) */
+      --odoo:#714B67;
+      --odoo2:#875A7B;
+      --odoo3:#A36A96;
+      --accent:#F2B84B;        /* warm highlight */
+      --teal:#4BBFAE;          /* subtle secondary */
+      --ink:#0B1220;
+
+      /* Dark UI base */
+      --bg0:#070912;
+      --bg1:#0B0F1C;
+      --card: rgba(255,255,255,.06);
+      --card2: rgba(255,255,255,.08);
+      --stroke: rgba(255,255,255,.12);
+
+      --text:#EAF0FF;
+      --muted: rgba(234,240,255,.74);
+      --muted2: rgba(234,240,255,.55);
+
+      --shadow: 0 22px 60px rgba(0,0,0,.55);
+      --shadow2: 0 12px 30px rgba(0,0,0,.36);
+
+      --radius: 22px;
+      --radius2: 16px;
+      --max: 1100px;
+
+      --grid: rgba(255,255,255,.06);
+      --glow: rgba(113,75,103,.26);
+    }
+
+    /* Light mode (optional) */
+    [data-theme="light"]{
+      --bg0:#F7F5F7;
+      --bg1:#FFFFFF;
+      --card: rgba(11,18,32,.04);
+      --card2: rgba(11,18,32,.06);
+      --stroke: rgba(11,18,32,.10);
+
+      --text:#101521;
+      --muted: rgba(16,21,33,.72);
+      --muted2: rgba(16,21,33,.52);
+
+      --shadow: 0 18px 44px rgba(11,18,32,.14);
+      --shadow2: 0 10px 26px rgba(11,18,32,.10);
+
+      --grid: rgba(11,18,32,.06);
+      --glow: rgba(113,75,103,.16);
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: "Cairo", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(1000px 640px at 20% 10%, rgba(113,75,103,.30), transparent 60%),
+        radial-gradient(900px 520px at 80% 18%, rgba(242,184,75,.12), transparent 58%),
+        linear-gradient(180deg, var(--bg0), var(--bg1));
+      overflow-x:hidden;
+    }
+
+    a{color:inherit; text-decoration:none}
+    button{font-family:inherit}
+
+    /* Background grid + noise */
+    .bg{
+      position:fixed; inset:0; pointer-events:none; z-index:-2;
+      background:
+        linear-gradient(var(--grid) 1px, transparent 1px) 0 0/34px 34px,
+        linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0/34px 34px;
+      mask-image: radial-gradient(60% 50% at 50% 28%, black 40%, transparent 72%);
+      opacity:.85;
+    }
+    .noise{
+      position:fixed; inset:0; pointer-events:none; z-index:-1;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E");
+      mix-blend-mode: overlay;
+      opacity:.50;
+    }
+
+    .wrap{max-width:var(--max); margin:0 auto; padding:24px}
+
+    /* Top pill nav */
+    .nav{
+      position:sticky; top:16px; z-index:50;
+      display:flex; align-items:center; justify-content:space-between;
+      backdrop-filter: blur(12px);
+      background: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.06));
+      border:1px solid var(--stroke);
+      border-radius: 999px;
+      padding:10px 14px;
+      box-shadow: var(--shadow2);
+    }
+    [data-theme="light"] .nav{
+      background: linear-gradient(180deg, rgba(255,255,255,.92), rgba(255,255,255,.74));
+    }
+
+    .brand{
+      display:flex; align-items:center; gap:10px; padding:6px 10px;
+    }
+    .logo{
+      width:38px; height:38px; border-radius: 14px;
+      background:
+        radial-gradient(80px 60px at 30% 20%, rgba(255,255,255,.35), transparent 60%),
+        linear-gradient(135deg, var(--odoo), var(--odoo2));
+      box-shadow: 0 12px 26px rgba(113,75,103,.32);
+      position:relative;
+      overflow:hidden;
+    }
+    .logo::after{
+      content:"";
+      position:absolute; inset:-2px;
+      background: radial-gradient(90px 70px at 30% 20%, rgba(242,184,75,.22), transparent 62%);
+      transform: rotate(10deg);
+    }
+    .brand .t1{font-weight:900; letter-spacing:.2px}
+    .brand .t2{display:block; font-size:12px; color:var(--muted2); margin-top:-3px}
+
+    .navlinks{display:flex; gap:6px; align-items:center; flex-wrap:wrap}
+    .pill{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:9px 12px;
+      border-radius: 999px;
+      border:1px solid var(--stroke);
+      background: rgba(255,255,255,.04);
+      transition: transform .2s ease, background .2s ease, border-color .2s ease;
+      font-weight:800; font-size:13px;
+    }
+    .pill:hover{transform: translateY(-1px); background: rgba(255,255,255,.07); border-color: rgba(255,255,255,.18)}
+    [data-theme="light"] .pill{background: rgba(11,18,32,.03)}
+    [data-theme="light"] .pill:hover{background: rgba(11,18,32,.06); border-color: rgba(11,18,32,.14)}
+    .pill svg{width:16px; height:16px; opacity:.9}
+
+    .iconbtn{
+      width:42px; height:42px;
+      display:grid; place-items:center;
+      border-radius: 999px;
+      border:1px solid var(--stroke);
+      background: rgba(255,255,255,.04);
+      cursor:pointer;
+      transition: transform .2s ease, background .2s ease;
+    }
+    .iconbtn:hover{transform: translateY(-1px); background: rgba(255,255,255,.08)}
+    .iconbtn svg{width:18px; height:18px}
+
+    /* Hero */
+    .hero{
+      padding:34px 0 8px;
+      display:grid;
+      grid-template-columns: 1.15fr .85fr;
+      gap:22px;
+      align-items:stretch;
+    }
+    @media (max-width: 980px){
+      .hero{grid-template-columns: 1fr; padding-top:26px}
+    }
+
+    .heroCard{
+      border-radius: var(--radius);
+      border:1px solid var(--stroke);
+      background: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.05));
+      box-shadow: var(--shadow);
+      position:relative;
+      overflow:hidden;
+    }
+    [data-theme="light"] .heroCard{
+      background: linear-gradient(180deg, rgba(255,255,255,.95), rgba(255,255,255,.76));
+    }
+    .heroCard::before{
+      content:"";
+      position:absolute; inset:-140px;
+      background:
+        radial-gradient(460px 300px at 25% 25%, rgba(113,75,103,.34), transparent 58%),
+        radial-gradient(520px 320px at 75% 35%, rgba(242,184,75,.14), transparent 62%);
+      pointer-events:none;
+    }
+
+    .heroInner{position:relative; padding:26px 22px 22px}
+    .badge{
+      display:inline-flex; align-items:center; gap:10px;
+      border:1px solid var(--stroke);
+      background: rgba(255,255,255,.05);
+      padding:8px 12px;
+      border-radius: 999px;
+      color: var(--muted);
+      font-weight:800;
+      font-size:13px;
+      width: fit-content;
+    }
+    .dot{
+      width:9px; height:9px; border-radius:99px;
+      background: linear-gradient(135deg, var(--accent), var(--odoo3));
+      box-shadow: 0 0 0 6px rgba(242,184,75,.10);
+    }
+
+    h1{
+      margin:14px 0 10px;
+      font-size: 36px;
+      line-height: 1.15;
+      letter-spacing: .2px;
+    }
+    @media (max-width: 520px){ h1{font-size: 30px} }
+
+    .sub{
+      margin:0;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.9;
+      max-width: 64ch;
+    }
+
+    .ctaRow{display:flex; gap:12px; flex-wrap:wrap; margin-top:16px}
+    .btn{
+      display:inline-flex; align-items:center; gap:10px;
+      padding:12px 14px;
+      border-radius: 999px;
+      border:1px solid transparent;
+      cursor:pointer;
+      font-weight:900;
+      transition: transform .2s ease, filter .2s ease, background .2s ease;
+      user-select:none;
+    }
+    .btn:active{transform: translateY(1px)}
+    .btnPrimary{
+      background: linear-gradient(135deg, var(--odoo), var(--odoo2));
+      color: #fff;
+      box-shadow: 0 16px 32px rgba(113,75,103,.28);
+    }
+    .btnPrimary:hover{filter: brightness(1.04)}
+    .btnGhost{
+      background: rgba(255,255,255,.06);
+      border-color: var(--stroke);
+      color: var(--text);
+    }
+    .btnGhost:hover{background: rgba(255,255,255,.10)}
+    [data-theme="light"] .btnGhost{background: rgba(11,18,32,.03)}
+    [data-theme="light"] .btnGhost:hover{background: rgba(11,18,32,.06)}
+    .btn svg{width:18px; height:18px}
+
+    /* Side cards */
+    .side{display:grid; gap:14px}
+    .mini{
+      padding:18px;
+      border-radius: var(--radius);
+      border:1px solid var(--stroke);
+      background: rgba(255,255,255,.05);
+      box-shadow: var(--shadow2);
+      position:relative;
+      overflow:hidden;
+    }
+    [data-theme="light"] .mini{background: rgba(255,255,255,.86)}
+    .mini::before{
+      content:"";
+      position:absolute; inset:-120px;
+      background: radial-gradient(380px 240px at 18% 30%, var(--glow), transparent 62%);
+      pointer-events:none;
+    }
+    .mini h3{margin:0 0 8px; font-size: 15px; letter-spacing: .2px}
+    .mini p{margin:0; color:var(--muted); line-height:1.9; font-size:13px}
+
+    .chips{margin-top:12px; display:flex; gap:8px; flex-wrap:wrap}
+    .chip{
+      padding:7px 10px;
+      border-radius: 999px;
+      border:1px solid var(--stroke);
+      background: rgba(255,255,255,.04);
+      color: var(--muted);
+      font-weight:900;
+      font-size:12px;
+    }
+
+    /* Sections */
+    section{padding:20px 0}
+    .sectionHead{
+      display:flex; align-items:flex-end; justify-content:space-between; gap:10px;
+      margin:22px 0 12px;
+    }
+    .sectionHead h2{margin:0; font-size:18px; letter-spacing:.2px}
+    .sectionHead .hint{color:var(--muted2); font-size:13px; line-height:1.7}
+
+    /* System cards */
+    .grid{
+      display:grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap:14px;
+    }
+    @media (max-width: 980px){ .grid{grid-template-columns: 1fr} }
+
+    .sys{
+      border-radius: var(--radius);
+      border:1px solid var(--stroke);
+      background: linear-gradient(180deg, rgba(255,255,255,.09), rgba(255,255,255,.04));
+      box-shadow: var(--shadow2);
+      overflow:hidden;
+      position:relative;
+      transform: translateZ(0);
+    }
+    [data-theme="light"] .sys{
+      background: linear-gradient(180deg, rgba(255,255,255,.96), rgba(255,255,255,.80));
+    }
+    .sys::before{
+      content:"";
+      position:absolute; inset:-110px;
+      background:
+        radial-gradient(520px 340px at 22% 20%, rgba(113,75,103,.24), transparent 62%),
+        radial-gradient(520px 340px at 80% 30%, rgba(242,184,75,.12), transparent 65%);
+      pointer-events:none;
+    }
+
+    .sysTop{
+      position:relative;
+      padding:18px 18px 12px;
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+    }
+    .sysIcon{
+      width:44px; height:44px; border-radius: 16px;
+      border:1px solid var(--stroke);
+      background: rgba(255,255,255,.06);
+      display:grid; place-items:center;
+    }
+    .sysIcon svg{width:22px; height:22px; opacity:.95}
+
+    .sysTag{
+      font-size:12px;
+      font-weight:900;
+      padding:7px 10px;
+      border-radius: 999px;
+      border:1px solid var(--stroke);
+      color: var(--muted);
+      background: rgba(255,255,255,.04);
+      white-space:nowrap;
+    }
+
+    .sysBody{position:relative; padding:0 18px 18px}
+    .sysTitle{
+      margin:0 0 6px;
+      font-size: 16px;
+      letter-spacing: .2px;
+      font-weight:900;
+    }
+    .sysDesc{
+      margin:0 0 12px;
+      color: var(--muted);
+      line-height: 1.9;
+      font-size: 13px;
+    }
+
+    .list{margin:0; padding:0; list-style:none; display:grid; gap:10px}
+    .li{
+      display:flex; gap:10px; align-items:flex-start;
+      padding:10px 12px;
+      border-radius: 14px;
+      border:1px solid var(--stroke);
+      background: rgba(255,255,255,.04);
+    }
+    [data-theme="light"] .li{background: rgba(11,18,32,.03)}
+
+    .li .b{
+      width:18px; height:18px; margin-top:2px;
+      border-radius: 6px;
+      background: linear-gradient(135deg, var(--accent), var(--odoo2));
+      box-shadow: 0 0 0 6px rgba(242,184,75,.10);
+      flex:0 0 auto;
+    }
+    .li span{
+      color:var(--muted);
+      font-weight:800;
+      font-size:13px;
+      line-height:1.7;
+    }
+
+    /* Contact strip */
+    .strip{
+      margin-top:14px;
+      border-radius: var(--radius);
+      border:1px solid var(--stroke);
+      background: rgba(255,255,255,.05);
+      box-shadow: var(--shadow2);
+      overflow:hidden;
+      position:relative;
+    }
+    [data-theme="light"] .strip{background: rgba(255,255,255,.88)}
+    .strip::before{
+      content:"";
+      position:absolute; inset:-120px;
+      background:
+        radial-gradient(520px 260px at 20% 40%, rgba(113,75,103,.20), transparent 62%),
+        radial-gradient(520px 260px at 78% 30%, rgba(75,191,174,.10), transparent 65%);
+      pointer-events:none;
+    }
+    .stripInner{
+      position:relative;
+      display:flex; gap:10px; flex-wrap:wrap;
+      align-items:center; justify-content:space-between;
+      padding:14px 16px;
+    }
+    .stripLeft{
+      display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+      color: var(--muted);
+      font-weight:900; font-size:13px;
+    }
+    .stripRight{display:flex; gap:8px; flex-wrap:wrap; align-items:center}
+
+    .contactLink{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:9px 12px;
+      border-radius: 999px;
+      border:1px solid var(--stroke);
+      background: rgba(255,255,255,.04);
+      font-weight:900;
+      font-size:13px;
+      transition: transform .2s ease, background .2s ease, border-color .2s ease;
+    }
+    .contactLink:hover{
+      transform: translateY(-1px);
+      background: rgba(255,255,255,.08);
+      border-color: rgba(255,255,255,.18);
+    }
+    .contactLink svg{width:16px; height:16px; opacity:.95}
+    .ltr{direction:ltr; unicode-bidi:bidi-override}
+
+    /* Footer */
+    footer{
+      padding:28px 0 40px;
+      color: var(--muted2);
+      font-size: 12px;
+      line-height: 1.9;
+    }
+    .foot{
+      display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
+      border-top:1px solid var(--stroke);
+      padding-top:14px;
+    }
+
+    /* Animations */
+    @media (prefers-reduced-motion: no-preference){
+      .reveal{opacity:0; transform: translateY(12px); transition: opacity .65s ease, transform .65s ease}
+      .reveal.in{opacity:1; transform: translateY(0)}
+      .float{animation: float 7s ease-in-out infinite;}
+      @keyframes float{0%,100%{transform: translateY(0)} 50%{transform: translateY(-8px)}}
+    }
+
+    /* Toast */
+    .toast{
+      position:fixed;
+      left:18px;
+      bottom:18px;
+      z-index:99;
+      display:flex;
+      align-items:center;
+      gap:10px;
+      padding:12px 14px;
+      border-radius: 999px;
+      border:1px solid var(--stroke);
+      background: rgba(255,255,255,.08);
+      backdrop-filter: blur(12px);
+      box-shadow: var(--shadow2);
+      opacity:0;
+      transform: translateY(10px);
+      transition: opacity .25s ease, transform .25s ease;
+      pointer-events:none;
+      color: var(--text);
+      font-weight:900;
+      font-size:13px;
+    }
+    [data-theme="light"] .toast{background: rgba(255,255,255,.90)}
+    .toast.show{opacity:1; transform: translateY(0)}
+    .toast svg{width:18px; height:18px}
+
+    /* Small helper */
+    .sr{position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0}
+  </style>
+</head>
+
+<body>
+  <div class="bg"></div>
+  <div class="noise"></div>
+
+  <div class="wrap">
+    <!-- Top Nav -->
+    <header class="nav" aria-label="Navigation">
+      <a class="brand" href="#top">
+        <span class="logo float" aria-hidden="true"></span>
+        <span>
+          <span class="t1">عرض الأنظمة</span>
+          <span class="t2">Van Sales • تتبع الأصول • المراسلات</span>
+        </span>
+      </a>
+
+      <nav class="navlinks" aria-label="Links">
+        <a class="pill" href="#systems" title="الأنظمة">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 12h18M3 6h18M3 18h18"/>
+          </svg>
+          الأنظمة
+        </a>
+        <a class="pill" href="#contact" title="التواصل">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <path d="M7 10l5 5 5-5"/>
+            <path d="M12 15V3"/>
+          </svg>
+          التواصل
+        </a>
+        <button id="themeBtn" class="iconbtn" type="button" aria-label="تبديل المظهر">
+          <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 3a7 7 0 1 0 7 7"/>
+            <path d="M12 3v4"/>
+          </svg>
+        </button>
+      </nav>
+    </header>
+
+    <!-- Hero -->
+    <main id="top" class="hero">
+      <div class="heroCard reveal">
+        <div class="heroInner">
+          <div class="badge">
+            <span class="dot" aria-hidden="true"></span>
+            تصميم مستوحى من هوية Odoo — عرض تنفيذي مختصر
+          </div>
+
+          <h1>حلول متكاملة مرتبطة بـ Odoo<br/>تغطي العمليات الميدانية والإدارية</h1>
+          <p class="sub">
+            ثلاث منظومات رئيسية مصممة لتسهيل التشغيل ورفع جودة البيانات:
+            <strong>مبيعات المندوب</strong>، <strong>تتبع الأصول</strong>، و<strong>نظام المراسلات</strong>.
+          </p>
+
+          <div class="ctaRow">
+            <a class="btn btnPrimary" href="#systems">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M7 17l10-10"/>
+                <path d="M7 7h10v10"/>
+              </svg>
+              استعراض الأنظمة
+            </a>
+
+            <!-- Copy ONLY contact info -->
+            <button class="btn btnGhost" type="button" id="copyBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M8 8h12v12H8z"/>
+                <path d="M4 4h12v12"/>
+              </svg>
+              نسخ بيانات التواصل
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <aside class="side">
+        <div class="mini reveal">
+          <h3>ملخص سريع</h3>
+          <p>
+            Van Sales: تكامل مباشر مع Odoo (يتطلب اتصال).<br/>
+            تتبع الأصول: باركود/QR + GPS + سجل حركة + تقارير.<br/>
+            المراسلات: وارد/صادر + اعتماد + توقيع إلكتروني.
+          </p>
+          <div class="chips">
+            <span class="chip">تكامل Odoo</span>
+            <span class="chip">صلاحيات</span>
+            <span class="chip">تقارير</span>
+            <span class="chip">عربي/إنجليزي</span>
+          </div>
+        </div>
+
+        <div class="mini reveal" id="contact">
+          <h3>التواصل</h3>
+          <p>يمكنك النسخ بنقرة واحدة أو التواصل مباشرة عبر الروابط التالية:</p>
+          <div class="chips">
+            <a class="contactLink" href="mailto:OdooStation@gmail.com" title="إرسال بريد">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M4 4h16v16H4z"/>
+                <path d="M22 6 12 13 2 6"/>
+              </svg>
+              OdooStation@gmail.com
+            </a>
+            <a class="contactLink" href="tel:+966594797000" title="اتصال">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M22 16.92V21a2 2 0 0 1-2.18 2A19.8 19.8 0 0 1 3 6.18 2 2 0 0 1 5 4h4.09a2 2 0 0 1 2 1.72c.12.86.32 1.7.59 2.5a2 2 0 0 1-.45 2.11L10 12a16 16 0 0 0 6 6l1.67-1.23a2 2 0 0 1 2.11-.45c.8.27 1.64.47 2.5.59A2 2 0 0 1 22 16.92Z"/>
+              </svg>
+              <span class="ltr">+966594797000</span>
+            </a>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Systems -->
+    <section id="systems">
+      <div class="sectionHead">
+        <div>
+          <h2>الأنظمة</h2>
+          <div class="hint">وصف مختصر وجاهز للعرض</div>
+        </div>
+      </div>
+
+      <div class="grid">
+        <!-- Van Sales -->
+        <article class="sys reveal" aria-label="Van Sales">
+          <div class="sysTop">
+            <div class="sysIcon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M3 16V6a2 2 0 0 1 2-2h9l5 5v7"/>
+                <path d="M3 16h18"/>
+                <path d="M7 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/>
+                <path d="M17 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/>
+              </svg>
+            </div>
+            <div class="sysTag">يتطلب اتصال</div>
+          </div>
+
+          <div class="sysBody">
+            <h3 class="sysTitle">نظام مبيعات المندوب (Van Sales)</h3>
+            <p class="sysDesc">
+              نظام مبيعات ميداني عبر تطبيق جوال مرتبط بـ Odoo لتسجيل الطلبات والتحصيل وإدارة العملاء
+              مع تكامل مباشر.
+              <strong>لا يعمل بدون إنترنت.</strong>
+            </p>
+
+            <ul class="list">
+              <li class="li"><span class="b" aria-hidden="true"></span><span>إدارة الطلبات والعملاء والزيارات الميدانية</span></li>
+              <li class="li"><span class="b" aria-hidden="true"></span><span>تحصيل المدفوعات وتحديث الحالة مباشرة على Odoo</span></li>
+              <li class="li"><span class="b" aria-hidden="true"></span><span>صلاحيات ودورات عمل واضحة حسب الدور الوظيفي</span></li>
+            </ul>
+          </div>
+        </article>
+
+        <!-- Asset Tracking -->
+        <article class="sys reveal" aria-label="Asset Tracking">
+          <div class="sysTop">
+            <div class="sysIcon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 21s7-5.2 7-12a7 7 0 0 0-14 0c0 6.8 7 12 7 12Z"/>
+                <path d="M12 11a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/>
+              </svg>
+            </div>
+            <div class="sysTag">Barcode • QR • GPS</div>
+          </div>
+
+          <div class="sysBody">
+            <h3 class="sysTitle">نظام تتبع الأصول</h3>
+            <p class="sysDesc">
+              تتبع ميداني للأصول مع توثيق الحركة والموقع وربط كامل بـ Odoo لتسهيل الجرد ورفع دقة البيانات.
+            </p>
+
+            <ul class="list">
+              <li class="li"><span class="b" aria-hidden="true"></span><span>مسح باركود / QR للوصول السريع لبيانات الأصل</span></li>
+              <li class="li"><span class="b" aria-hidden="true"></span><span>GPS + سجل حركة وتغييرات لزيادة الشفافية</span></li>
+              <li class="li"><span class="b" aria-hidden="true"></span><span>تقارير (مثل PDF) لدعم المتابعة واتخاذ القرار</span></li>
+            </ul>
+          </div>
+        </article>
+
+        <!-- Correspondence -->
+        <article class="sys reveal" aria-label="Correspondence System">
+          <div class="sysTop">
+            <div class="sysIcon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M4 4h16v16H4z"/>
+                <path d="M4 8h16"/>
+                <path d="M8 12h8"/>
+                <path d="M8 16h6"/>
+              </svg>
+            </div>
+            <div class="sysTag">Workflow • Sign</div>
+          </div>
+
+          <div class="sysBody">
+            <h3 class="sysTitle">نظام المراسلات</h3>
+            <p class="sysDesc">
+              نظام مركزي لإدارة الوارد والصادر مع مسارات اعتماد واضحة وتوقيع إلكتروني وربط كامل بالعمليات داخل Odoo.
+            </p>
+
+            <ul class="list">
+              <li class="li"><span class="b" aria-hidden="true"></span><span>تصنيف المراسلات وتتبع الحالة (وارد/صادر)</span></li>
+              <li class="li"><span class="b" aria-hidden="true"></span><span>مسارات اعتماد مرنة وتوليد رقم مرجعي تلقائي</span></li>
+              <li class="li"><span class="b" aria-hidden="true"></span><span>توقيع إلكتروني + بوابة مستخدم + ملخصات ذكية</span></li>
+            </ul>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Contact strip -->
+    <section>
+      <div class="strip reveal">
+        <div class="stripInner">
+          <div class="stripLeft">
+            <span aria-hidden="true">📩</span>
+            للنسخ السريع: البريد + رقم الجوال فقط
+          </div>
+          <div class="stripRight">
+            <span class="chip">OdooStation@gmail.com</span>
+            <span class="chip ltr">+966594797000</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div class="foot">
+        <div>
+          © <span id="year"></span> —
+          للتواصل:
+          <strong>OdooStation@gmail.com</strong> |
+          <strong class="ltr">+966594797000</strong>
+        </div>
+        <div>مظهر: <span id="themeLabel">داكن</span></div>
+      </div>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <path d="M20 6 9 17l-5-5"/>
+    </svg>
+    <span id="toastText">تم النسخ ✓</span>
+  </div>
+
+  <script>
+    (function(){
+      const root = document.documentElement;
+      const themeBtn = document.getElementById('themeBtn');
+      const themeIcon = document.getElementById('themeIcon');
+      const themeLabel = document.getElementById('themeLabel');
+      const year = document.getElementById('year');
+      const copyBtn = document.getElementById('copyBtn');
+
+      const toast = document.getElementById('toast');
+      const toastText = document.getElementById('toastText');
+
+      year.textContent = new Date().getFullYear();
+
+      // Persisted theme
+      const saved = localStorage.getItem('odoo_deck_theme');
+      if(saved === 'light') setTheme('light');
+      else setTheme('dark');
+
+      themeBtn.addEventListener('click', () => {
+        const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+        setTheme(next);
+        localStorage.setItem('odoo_deck_theme', next);
+      });
+
+      function setTheme(t){
+        if(t === 'light'){
+          root.setAttribute('data-theme','light');
+          themeLabel.textContent = 'فاتح';
+          themeIcon.innerHTML = '<path d="M12 18a6 6 0 1 1 0-12 6 6 0 0 1 0 12Z"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>';
+        }else{
+          root.removeAttribute('data-theme');
+          themeLabel.textContent = 'داكن';
+          themeIcon.innerHTML = '<path d="M12 3a7 7 0 1 0 7 7"/><path d="M12 3v4"/>';
+        }
+      }
+
+      // Smooth scroll
+      document.querySelectorAll('a[href^="#"]').forEach(a=>{
+        a.addEventListener('click', (e)=>{
+          const id = a.getAttribute('href');
+          const el = document.querySelector(id);
+          if(!el) return;
+          e.preventDefault();
+          el.scrollIntoView({behavior:'smooth', block:'start'});
+        });
+      });
+
+      // Copy ONLY contact info (email + mobile)
+      copyBtn.addEventListener('click', async ()=>{
+        const text = "OdooStation@gmail.com\n+966594797000";
+        try{
+          await navigator.clipboard.writeText(text);
+          showToast("تم نسخ بيانات التواصل ✓");
+        }catch(_){
+          // fallback
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly','');
+          ta.style.position = 'fixed';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+          showToast("تم نسخ بيانات التواصل ✓");
+        }
+      });
+
+      let toastTimer = null;
+      function showToast(msg){
+        toastText.textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(()=> toast.classList.remove('show'), 1200);
+      }
+
+      // Reveal on scroll
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if(!reduce){
+        const io = new IntersectionObserver((entries)=>{
+          entries.forEach(en=>{
+            if(en.isIntersecting) en.target.classList.add('in');
+          });
+        }, {threshold: .12});
+        document.querySelectorAll('.reveal').forEach(el=> io.observe(el));
+      }else{
+        document.querySelectorAll('.reveal').forEach(el=> el.classList.add('in'));
+      }
+    })();
+  </script>
+</body>
+</html>
